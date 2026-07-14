@@ -1,0 +1,40 @@
+# security_analyzer.py
+
+Algorithm: Gemini Threat Analysis
+
+Input:
+    User Story
+    Acceptance Criteria
+
+Output:
+    Gemini Threat List
+
+Begin
+
+1. Load Gemini API.
+
+2. Build STRIDE prompt.
+
+3. Include:
+      - User Story
+      - Acceptance Criteria
+      - Threat format
+      - Reasoning
+      - Impact
+      - Mitigation
+
+4. Send prompt to Gemini.
+
+5. Receive response.
+
+6. Extract:
+      Category
+      Threat
+      Description
+      Reasoning
+      Impact
+      Mitigation
+
+7. Return structured threat list.
+
+End

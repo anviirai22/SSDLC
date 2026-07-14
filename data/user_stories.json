@@ -1,0 +1,53 @@
+﻿[
+  {
+    "id": "US-01",
+    "title": "User Registration",
+    "story": "As a new customer, I want to register using my name, email, and password so that I can create a wallet account.",
+    "acceptance_criteria": [
+      "The email address must be unique.",
+      "The password must not be stored in plaintext.",
+      "The system must validate required fields."
+    ]
+  },
+  {
+    "id": "US-02",
+    "title": "User Login",
+    "story": "As a registered customer, I want to log in using my email and password so that I can access my wallet.",
+    "acceptance_criteria": [
+      "Only valid credentials should allow login.",
+      "Failed login messages must not reveal whether the email exists.",
+      "The system must create a secure session after login."
+    ]
+  },
+  {
+    "id": "US-03",
+    "title": "View Balance",
+    "story": "As a logged-in customer, I want to view my wallet balance so that I can know how much money I have.",
+    "acceptance_criteria": [
+      "The user must be authenticated.",
+      "The user must only see their own balance.",
+      "Unauthorized balance access must be rejected."
+    ]
+  },
+  {
+    "id": "US-04",
+    "title": "Transfer Money",
+    "story": "As a logged-in customer, I want to transfer money to another customer so that I can make payments.",
+    "acceptance_criteria": [
+      "The user must be authenticated.",
+      "The transfer amount must be positive.",
+      "The sender must have sufficient balance.",
+      "Every transfer must create a transaction record."
+    ]
+  },
+  {
+    "id": "US-05",
+    "title": "View Transaction History",
+    "story": "As a logged-in customer, I want to view my transaction history so that I can track my wallet activity.",
+    "acceptance_criteria": [
+      "The user must be authenticated.",
+      "The user must only see their own transactions.",
+      "Transaction details must not expose another user's private data."
+    ]
+  }
+]
