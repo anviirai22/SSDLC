@@ -25,10 +25,12 @@ interface Requirement {
 }
 interface SemgrepFinding {
   rule: string;
+  title: string;
   severity: string;
+  description: string;
+  recommendation: string;
   message: string;
-  line: number;
-  path: string;
+  occurrences: number;
 }
 interface AttackStep {
   id: string;
@@ -133,6 +135,14 @@ function Index() {
   const [criteria, setCriteria] = useState<string[]>(["", "", ""]);
   const [example, setExample] = useState("");
   const [jiraKey, setJiraKey] = useState("");
+  const [sprintStories, setSprintStories] = useState<any[]>([]);
+  const [manualStories, setManualStories] = useState([
+  {
+    key: "MANUAL-1",
+    story: "",
+    criteria: ["", "", ""]
+  }
+  ]);
   const [loading, setLoading] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -203,6 +213,52 @@ function Index() {
     setCriteria((prev) => prev.map((c, idx) => (idx === i ? v : c)));
   }
 
+  function updateManualStory(index: number, value: string) {
+  setManualStories(prev =>
+    prev.map((s, i) =>
+      i === index
+        ? { ...s, story: value }
+        : s
+    )
+  );
+}
+
+function updateManualCriterion(
+  storyIndex: number,
+  criterionIndex: number,
+  value: string
+) {
+  setManualStories(prev =>
+    prev.map((story, i) =>
+      i === storyIndex
+        ? {
+            ...story,
+            criteria: story.criteria.map((c, j) =>
+              j === criterionIndex ? value : c
+            )
+          }
+        : story
+    )
+  );
+}
+
+function addManualStory() {
+  setManualStories(prev => [
+    ...prev,
+    {
+      key: `MANUAL-${prev.length + 1}`,
+      story: "",
+      criteria: ["", "", ""]
+    }
+  ]);
+}
+
+function removeManualStory(index: number) {
+  setManualStories(prev =>
+    prev.filter((_, i) => i !== index)
+  );
+}
+
   function loadExample(name: string) {
     setExample(name);
     const ex = EXAMPLES[name];
@@ -223,27 +279,62 @@ function Index() {
 
   async function fetchFromJira() {
     try {
+
         setError(null);
-
         const res = await fetch(
-            `http://localhost:5000/api/jira/${jiraKey}`
-        );
+          `http://localhost:5000/api/jira/${jiraKey}`
+      );
 
-        if (!res.ok) {
+        if (!res.ok)
             throw new Error("Failed to fetch Jira issue");
-        }
 
         const issue = await res.json();
 
-        setStory(issue.description);
+        // Show the fetched story in the UI
+        //setStory(issue.story);
 
-    } catch (e) {
+        // Populate acceptance criteria (if any)
+        //setCriteria(issue.criteria || []);
+
+        // Add the story to the sprint list
+        setSprintStories(prev => [...prev, issue]);
+
+
+    }
+    catch(e){
+
         setError(
             e instanceof Error
-                ? e.message
-                : "Failed to fetch Jira issue"
+            ? e.message
+            : "Failed to fetch Jira"
         );
     }
+}
+async function fetchSprintStories() {
+  try {
+    setError(null);
+    const sprintName = "SPRINT-1";
+
+    const res = await fetch(
+      `http://localhost:5000/api/jira/sprint/${sprintName}`);
+
+    if (!res.ok)
+      throw new Error("Failed to fetch sprint stories");
+
+    const stories = await res.json();
+    console.log("Sprint stories:", stories);
+
+    
+    setSprintStories(stories.stories);
+    
+
+  } catch (e) {
+    setError(
+      e instanceof Error
+        ? e.message
+        : "Failed to fetch sprint"
+    );
+  }
 }
 
   // ============================================================
@@ -252,8 +343,8 @@ function Index() {
 
   async function analyze() {
     setError(null);
-    if (!story.trim()) {
-      setError("Please paste a user story before analyzing.");
+    if (sprintStories.length === 0) {
+      setError("Please add at least one story to the sprint.");
       return;
     }
     setLoading(true);
@@ -261,7 +352,7 @@ function Index() {
     const started = Date.now();
     try {
       // ✅ DIRECT CALL TO FLASK (bypasses Lovable proxy)
-      const FLASK_URL = "http://localhost:5000/api/analyze";
+      const FLASK_URL = "http://localhost:5000/api/analyze_sprint";
       
       console.log("📡 Sending request to Flask:", FLASK_URL);
       
@@ -272,8 +363,10 @@ function Index() {
           "Accept": "application/json"
         },
         body: JSON.stringify({
-          story: story.trim(),
-          criteria: criteria.map((c) => c.trim()).filter(Boolean),
+          sprint: "SPRINT-1",
+          stories: sprintStories,
+          // story: story.trim(),
+          // criteria: criteria.map((c) => c.trim()).filter(Boolean),
         }),
       });
       
@@ -333,8 +426,8 @@ function Index() {
       // Save to history
       const item: HistoryItem = {
         id: crypto.randomUUID(),
-        story: story.trim(),
-        criteria: criteria.map((c) => c.trim()).filter(Boolean),
+        story: `${sprintStories.length} Jira Stories`,
+        criteria: [],
         result: data,
         timestamp: Date.now(),
       };
@@ -429,7 +522,53 @@ function Index() {
               >
                 Fetch from Jira
               </button>
+              <button
+                onClick={fetchSprintStories}
+                className="rounded-lg bg-[#48BB78] px-4 py-2 text-white"
+              >
+                Fetch Sprint Stories
+              </button>
+
             </div>
+            {sprintStories.length > 0 && (
+
+            <div className="mt-4">
+
+              <h4 className="font-semibold">
+                Sprint Stories
+              </h4>
+
+              <ul className="space-y-2">
+
+              {sprintStories.map((story,index)=>(
+
+              <li
+                  key={story.key}
+                  className="flex justify-between items-center border rounded-lg p-2"
+              >
+
+                  <span>{story.key}</span>
+
+                  <button
+                      onClick={() =>
+                          setSprintStories(prev =>
+                              prev.filter((_,i)=>i!==index)
+                          )
+                      }
+                      className="text-red-500"
+                  >
+                      Remove
+                  </button>
+
+              </li>
+
+              ))}
+
+              </ul>
+
+            </div>
+
+          )}
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[#4299E1]" />
               <select
@@ -447,51 +586,61 @@ function Index() {
             </div>
           </div>
 
-          <label className="mt-4 block text-sm font-medium text-[#4A5568]">User Story</label>
-          <textarea
-            value={story}
-            onChange={(e) => setStory(e.target.value)}
-            rows={5}
-            placeholder='e.g., "As a wallet user, I want to transfer funds to another user so that I can pay them instantly."'
-            className="mt-1 w-full resize-y rounded-lg border border-gray-200 bg-[#F7FAFC] p-3 text-sm text-[#2D3748] placeholder:text-gray-400 focus:border-[#4299E1] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4299E1]/40"
-          />
+          <div className="mt-6 rounded-xl border border-gray-200 p-4">
 
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-[#4A5568]">Acceptance Criteria</label>
-            <div className="mt-2 grid gap-2">
-              {criteria.map((c, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="w-8 shrink-0 text-center font-mono text-xs text-gray-400">
-                    AC-{String(i + 1).padStart(2, "0")}
-                  </span>
-                  <input
-                    value={c}
-                    onChange={(e) => updateCriterion(i, e.target.value)}
-                    placeholder={`Acceptance criterion ${i + 1}`}
-                    className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-[#F7FAFC] px-3 py-2 text-sm text-[#2D3748] placeholder:text-gray-400 focus:border-[#4299E1] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4299E1]/40"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {criteria.length < 5 && (
-                <button
-                  onClick={() => setCriteria((p) => [...p, ""])}
-                  className="rounded-md border border-gray-200 px-2 py-1 text-xs text-[#4A5568] hover:bg-gray-50"
-                >
-                  + Add criterion
-                </button>
-              )}
-              {criteria.length > 3 && (
-                <button
-                  onClick={() => setCriteria((p) => p.slice(0, -1))}
-                  className="rounded-md border border-gray-200 px-2 py-1 text-xs text-[#4A5568] hover:bg-gray-50"
-                >
-                  − Remove last
-                </button>
-              )}
-            </div>
-          </div>
+        <h3 className="font-semibold text-[#2D3748]">
+          Add Manual Story
+        </h3>
+
+        <textarea
+          value={story}
+          onChange={(e) => setStory(e.target.value)}
+          rows={4}
+          placeholder="Enter a user story..."
+          className="mt-3 w-full rounded-lg border border-gray-200 bg-[#F7FAFC] p-3"
+        />
+
+        <div className="mt-4 space-y-2">
+          {criteria.map((c, i) => (
+            <input
+              key={i}
+              value={c}
+              onChange={(e) => updateCriterion(i, e.target.value)}
+              placeholder={`Acceptance Criterion ${i + 1}`}
+              className="w-full rounded-lg border border-gray-200 p-2"
+            />
+          ))}
+        </div>
+
+        <button
+          className="mt-4 rounded-lg bg-[#48BB78] px-4 py-2 text-white"
+          onClick={() => {
+
+            if (!story.trim()) return;
+
+           setSprintStories(prev => {
+            const newStory = {
+              key: `MANUAL-${prev.length + 1}`,
+              story: story,
+              criteria: criteria.filter(c => c.trim())
+            };
+
+            // Prevent duplicate keys
+            if (prev.some(s => s.key === newStory.key)) {
+              return prev;
+            }
+
+            return [...prev, newStory];
+          });
+
+            setStory("");
+            setCriteria(["", "", ""]);
+          }}
+        >
+          Add Story to Sprint
+        </button>
+
+      </div>
 
           {error && (
             <div className="mt-4 rounded-md border border-[#FC8181]/40 bg-[#FC8181]/10 px-3 py-2 text-sm text-[#9B2C2C]">
@@ -510,7 +659,7 @@ function Index() {
               ) : (
                 <Play className="h-4 w-4" />
               )}
-              {loading ? "Analyzing…" : "Analyze Threats"}
+              {loading ? "Analyzing…" : "Analyze Sprint"}
             </button>
             <button
               onClick={clearAll}
@@ -679,7 +828,7 @@ function Index() {
                 </ul>
               )}
             </div>
-            {/* Semgrep Validation */}
+            {/* Semgrep Validation
            
             <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
               <h3 className="mb-3 text-base font-semibold text-[#2D3748]">
@@ -717,8 +866,75 @@ function Index() {
                 ))}
               </ul>
               )}
+            </div> */}
+            {/* Semgrep Static Code Validation */}
+
+            <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
+              <h3 className="mb-4 text-base font-semibold text-[#2D3748]">
+                Semgrep Static Code Validation
+              </h3>
+
+              {semgrepFindings.length === 0 ? (
+                <p className="text-sm text-gray-500">
+                  No security issues were detected in the generated implementation.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {semgrepFindings.map((finding, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-gray-200 p-4"
+                    >
+                      {/* Header */}
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-lg font-semibold text-[#2D3748]">
+                          {finding.title}
+                        </h4>
+
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${
+                            finding.severity === "High"
+                              ? "bg-red-600"
+                              : finding.severity === "Medium"
+                              ? "bg-yellow-500"
+                              : "bg-blue-500"
+                          }`}
+                        >
+                          {finding.severity}
+                        </span>
+                      </div>
+
+                      {/* Occurrences */}
+                      <p className="mt-2 text-sm text-gray-600">
+                        <strong>Occurrences detected:</strong> {finding.occurrences}
+                      </p>
+
+                      {/* Explanation */}
+                      <div className="mt-4">
+                        <p className="text-sm font-semibold text-[#2D3748]">
+                          What Semgrep detected
+                        </p>
+
+                        <p className="mt-1 text-sm text-gray-700">
+                          {finding.description}
+                        </p>
+                      </div>
+
+                      {/* Recommendation */}
+                      <div className="mt-4 rounded-lg bg-green-50 p-3">
+                        <p className="text-sm font-semibold text-green-800">
+                          Recommendation
+                        </p>
+
+                        <p className="mt-1 text-sm text-green-700">
+                          {finding.recommendation}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          
         </section>
         )}
         

@@ -5,6 +5,7 @@ import json
 import os
 import re
 from pathlib import Path
+import traceback
 
 from google import genai
 from dotenv import load_dotenv
@@ -43,7 +44,7 @@ def load_user_stories():
 # UPDATED PROMPT - Only generates real threats with reasoning
 # ============================================================
 
-def build_prompt(user_stories):
+def build_prompt(enriched_stories):
     """Build the prompt for Gemini - ONLY generates threats with reasoning"""
     return f"""
 You are a Secure SDLC assistant for a research prototype. Your task is to identify **only real, actionable threats** that fall under the STRIDE classification.
@@ -76,14 +77,58 @@ For each legitimate threat, provide:
 **Impact:** Sensitive client data could be exposed, leading to data breach and reputational damage.
 **Mitigation:** Implement server-side authorization checks. Ensure `GET /api/projects/{{project_id}}` verifies that `current_user.id == project.owner_id` or `current_user.role == "admin"`.
 
-User stories to analyze:
-{json.dumps(user_stories, indent=2)}
+The following are security-enriched Agile user stories.
+
+Each story already contains inferred:
+
+• Actor
+• Assets
+• Entry Points
+• Trust Boundaries
+• Security Objectives
+• Security Assumptions
+
+Use this information while identifying STRIDE threats.
+
+Enriched Stories:
+{json.dumps(enriched_stories, indent=2)}
 """
 
 
 # ============================================================
 # THREAT EXTRACTION WITH REASONING
 # ============================================================
+
+def is_valid_threat(text):
+
+    if not isinstance(text, str):
+        return False
+
+    text = text.lower()
+
+    junk_patterns = [
+
+        "looking at the user story",
+        "the example given",
+        "perhaps the approach",
+        "i think",
+        "given the user's instruction",
+        "not specified",
+        "extracted from threat description",
+        "here are the threats",
+        "based on the user story",
+        "analysis:",
+        "summary:",
+        "overall",
+        "the following threats"
+
+    ]
+
+    return (
+        len(text) > 30 and
+        not any(j in text for j in junk_patterns)
+    )
+
 
 def extract_threats_with_reasoning(analysis_text):
     print("\n===== PARSING START =====")
@@ -106,13 +151,51 @@ def extract_threats_with_reasoning(analysis_text):
     # ============================================================
     
     current_threat = {}
+    current_field = None  
     lines = analysis_text.split('\n')
     
     for line in lines:
         line = line.strip()
+        if line.startswith("**Category:**") or line.startswith("Category:"):
+
+            if current_threat.get("category"):
+
+                required = [
+                    "category",
+                    "threat",
+                    "description",
+                    "reasoning",
+                    "impact",
+                    "mitigation"
+                ]
+
+                if all(current_threat.get(f) for f in required):
+                    threats.append(current_threat)
+
+            current_threat = {}
+
+            current_threat["category"] = clean_text(
+                line.split(":", 1)[1]
+            )
+
+            continue
+        SEVERITIES = ["Critical", "High", "Medium", "Low"]
+
+        if line in SEVERITIES:
+            current_threat["severity"] = line
+            continue
         if not line:
             # If we have a complete threat with at least category and description
-            if current_threat.get('category') and current_threat.get('description'):
+            required = [
+                "category",
+                "threat",
+                "description",
+                "reasoning",
+                "impact",
+                "mitigation"
+            ]
+
+            if all(current_threat.get(f) for f in required):
                 # Fill missing fields with defaults
                 fields = {
                     'threat': 'Not specified',
@@ -124,32 +207,44 @@ def extract_threats_with_reasoning(analysis_text):
                     if key not in current_threat:
                         current_threat[key] = default
                 
-                threats.append(current_threat)
-                print(f"   ✅ Extracted threat: {current_threat.get('threat', 'Unknown')[:40]}...")
+                
+                description = current_threat.get("description", "")
+
+                if (
+                    is_valid_threat(description)
+                    and len(description) > 30
+                ):
+                    threats.append(current_threat)
+                print(f"   ✅ Extracted threat: {current_threat.get('threat','Unknown')[:40]}...")
+                
                 current_threat = {}
             continue
         
         # Parse Category
-        if line.startswith('**Category:**') or line.startswith('Category:'):
-            current_threat['category'] = clean_text(line.split(":",1)[1])
+        
         
         # Parse Threat Name
         elif line.startswith('**Threat:**') or line.startswith('Threat:'):
+            current_field = "threat"
             current_threat['threat'] = clean_text(line.split(":",1)[1])
         
         # Parse Description
         elif line.startswith('**Description:**') or line.startswith('Description:'):
+            current_field = "description"
             current_threat['description'] = clean_text(line.split(':', 1)[1])
         
         # Parse Reasoning
         elif line.startswith('**Reasoning:**') or line.startswith('Reasoning:'):
+            current_field = "reasoning"
             current_threat['reasoning'] = clean_text(line.split(':', 1)[1])
         # Parse Impact
         elif line.startswith('**Impact:**') or line.startswith('Impact:'):
+            current_field = "impact"
             current_threat['impact'] = clean_text(line.split(':', 1)[1])
         
         # Parse Mitigation
         elif line.startswith('**Mitigation:**') or line.startswith('Mitigation:'):
+            current_field = "mitigation"
             current_threat['mitigation'] = clean_text(line.split(':', 1)[1])
         
         else:
@@ -174,7 +269,14 @@ def extract_threats_with_reasoning(analysis_text):
         for key, default in fields.items():
             if key not in current_threat:
                 current_threat[key] = default
-        threats.append(current_threat)
+        description = current_threat.get("description", "")
+
+        if (
+            is_valid_threat(description)
+            and len(description) > 30
+        ):
+            threats.append(current_threat)
+            print(f"   ✅ Extracted threat: {current_threat.get('threat','Unknown')[:40]}...")
         print(f"   ✅ Extracted final threat: {current_threat.get('threat', 'Unknown')[:40]}...")
     
     # ============================================================
@@ -219,7 +321,11 @@ def extract_threats_with_reasoning(analysis_text):
                 
                 cleaned = cleaned.replace('**', '').replace('###', '').strip()
                 
-                if len(cleaned) > 10 and not current_threat.get('description'):
+                if (
+                    len(cleaned) > 10
+                    and not current_threat.get('description')
+                    and is_valid_threat(cleaned)
+                ):
                     current_threat['description'] = cleaned
                     current_threat['threat'] = cleaned[:50]
                     current_threat['reasoning'] = "Extracted from threat description"
@@ -237,6 +343,49 @@ def extract_threats_with_reasoning(analysis_text):
             if 'mitigation' not in current_threat:
                 current_threat['mitigation'] = "Not specified"
             threats.append(current_threat)
+
+    filtered_threats = []
+
+    seen = set()
+
+    for threat in threats:
+        description = threat.get("description", "")
+
+
+        if not is_valid_threat(threat.get("description", "")):
+            continue
+
+        key = (
+            threat.get("category", ""),
+            threat.get("description", "")[:120]
+        )
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+        filtered_threats.append(threat)
+
+    unique = []
+    seen = set()
+
+    for threat in filtered_threats:
+
+        desc = threat.get("description", "").lower()
+
+        key = (
+            threat.get("category", ""),
+            threat.get("threat", "").lower(),
+            desc[:150]
+        )
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+        unique.append(threat)
+
+    threats = unique
     
     print(f"   📊 Total threats extracted: {len(threats)}")
     print("Extracted threats:")
@@ -249,7 +398,7 @@ def extract_threats_with_reasoning(analysis_text):
 # ANALYZE WITH GEMINI
 # ============================================================
 
-def analyze_with_gemini(user_stories):
+def analyze_with_gemini(enriched_stories, backlog=[]):
 
     api_key = os.getenv("GEMINI_API_KEY")
 
@@ -260,31 +409,83 @@ def analyze_with_gemini(user_stories):
 
     print(f"   📡 Using Gemini API with key: {api_key[:10]}...")
 
-    if not user_stories:
-        return "No user stories to analyze."
+    if not enriched_stories:
+        return "No enriched stories to analyze."
 
     try:
 
         client = genai.Client(
             api_key=api_key
         )
+        backlog_text = ""
 
-        prompt = build_prompt(user_stories)
+        print("BACKLOG:")
+        print(backlog)
 
+        for item in backlog:
+
+            if not isinstance(item, dict):
+                print("Skipping invalid backlog item:", item)
+                continue
+
+            if item.get("resolved") is True:
+                continue
+
+            backlog_text += (
+                f"ID: {item.get('id')}\n"
+                f"Title: {item.get('title')}\n"
+                f"Priority: {item.get('priority')}\n"
+                f"Origin Sprint: {item.get('origin_sprint')}\n"
+                f"Status: {item.get('status')}\n\n"
+            )
+        print("ENRICHED STORIES:")
+        print(enriched_stories)
+
+        print("\nEnriching security context...")
+
+        
+        story_prompt = build_prompt(enriched_stories)
+
+        prompt = f"""
+        You are performing STRIDE threat modelling for an Agile project.
+
+        Open Security Backlog
+
+        {backlog_text}
+
+        The backlog contains unresolved threats from previous sprints.
+
+        While analysing the enriched stories:
+
+        • Use the inferred actor.
+        • Use the assets.
+        • Use the trust boundaries.
+        • Use the entry points.
+        • Use the security assumptions.
+        • Use the security objectives.
+
+        Generate only realistic STRIDE threats.
+
+        Avoid duplicate threats already present in the backlog.
+
+        {story_prompt}
+        """
         print("   🔄 Calling Gemini with model: gemini-2.5-flash")
 
         response = client.models.generate_content(
-            model="gemini-3.5-flash",
+            model="models/gemini-3.5-flash",
             contents=prompt
         )
 
         print("   ✅ Gemini response received successfully")
+        
 
         return response.text
-
+    
     except Exception as e:
-
-        print(f"❌ Gemini error: {e}")
+        print("========== GEMINI TRACEBACK ==========")
+        traceback.print_exc()
+        print("======================================")
 
         return f"❌ Gemini Error: {e}"
 

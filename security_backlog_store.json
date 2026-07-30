@@ -1,0 +1,524 @@
+[
+  {
+    "id": "SR-01",
+    "title": "Implement rate limiting on authentication attempts to mitigate brute-force attacks.",
+    "description": "Implement rate limiting on authentication attempts to mitigate brute-force attacks.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-02",
+    "title": "Validate session tokens on the server-side to prevent tampering with user identifiers.",
+    "description": "Validate session tokens on the server-side to prevent tampering with user identifiers.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-03",
+    "title": "Enforce HTTPS for all communication between the browser and the examination portal to protect session tokens.",
+    "description": "Enforce HTTPS for all communication between the browser and the examination portal to protect session tokens.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-04",
+    "title": "Implement a request rate limiter on the authentication service to prevent denial-of-service attacks.",
+    "description": "Implement a request rate limiter on the authentication service to prevent denial-of-service attacks.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-01",
+    "title": "Invalidate session identifiers on the server upon user logout.",
+    "description": "Invalidate session identifiers on the server upon user logout.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-02",
+    "title": "Enforce MFA verification checks for all post-authentication API requests.",
+    "description": "Enforce MFA verification checks for all post-authentication API requests.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-03",
+    "title": "Validate MFA completion status server-side during authentication.",
+    "description": "Validate MFA completion status server-side during authentication.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-04",
+    "title": "Bind session tokens to MFA verification events using cryptographic mechanisms.",
+    "description": "Bind session tokens to MFA verification events using cryptographic mechanisms.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-05",
+    "title": "Implement rate limiting on MFA service endpoints to prevent request flooding.",
+    "description": "Implement rate limiting on MFA service endpoints to prevent request flooding.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-01",
+    "title": "Implement rate limiting on password recovery token attempts to prevent brute-force attacks.",
+    "description": "Implement rate limiting on password recovery token attempts to prevent brute-force attacks.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-02",
+    "title": "Display a generic message for all password recovery requests regardless of email existence to prevent email harvesting.",
+    "description": "Display a generic message for all password recovery requests regardless of email existence to prevent email harvesting.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-03",
+    "title": "Ensure password reset tokens are single-use and expire after a short time period (e.g., 15 minutes) to prevent reuse.",
+    "description": "Ensure password reset tokens are single-use and expire after a short time period (e.g., 15 minutes) to prevent reuse.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-01",
+    "title": "Invalidate session identifiers immediately after successful multi-factor authentication completion.",
+    "description": "Invalidate session identifiers immediately after successful multi-factor authentication completion.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-02",
+    "title": "Implement one-time use validation for OTP tokens by maintaining a server-side registry of consumed tokens.",
+    "description": "Implement one-time use validation for OTP tokens by maintaining a server-side registry of consumed tokens.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-03",
+    "title": "Digitally sign session tokens using a server-side private key to detect tampering.",
+    "description": "Digitally sign session tokens using a server-side private key to detect tampering.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-04",
+    "title": "Enforce rate limiting on MFA service endpoints with adaptive thresholds based on user role and historical usage patterns.",
+    "description": "Enforce rate limiting on MFA service endpoints with adaptive thresholds based on user role and historical usage patterns.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-01",
+    "title": "Enforce mandatory MFA setup before allowing initial account access.",
+    "description": "Enforce mandatory MFA setup before allowing initial account access.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-02",
+    "title": "Log all MFA configuration changes and authentication attempts with timestamps and user identifiers.",
+    "description": "Log all MFA configuration changes and authentication attempts with timestamps and user identifiers.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-03",
+    "title": "Implement rate limiting and anomaly detection for MFA backup code usage.",
+    "description": "Implement rate limiting and anomaly detection for MFA backup code usage.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-04",
+    "title": "Use cryptographically secure, random session tokens with short expiration times.",
+    "description": "Use cryptographically secure, random session tokens with short expiration times.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-05",
+    "title": "Validate session token integrity using digital signatures or HMACs.",
+    "description": "Validate session token integrity using digital signatures or HMACs.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-06",
+    "title": "Implement rate limiting on MFA service endpoints to prevent resource exhaustion.",
+    "description": "Implement rate limiting on MFA service endpoints to prevent resource exhaustion.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-07",
+    "title": "Verify MFA completion through server-side validation of authentication tokens.",
+    "description": "Verify MFA completion through server-side validation of authentication tokens.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-08",
+    "title": "Invalidate session tokens immediately upon user logout.",
+    "description": "Invalidate session tokens immediately upon user logout.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-01",
+    "title": "Verify MFA proof against server-side stored secrets before granting authentication.",
+    "description": "Verify MFA proof against server-side stored secrets before granting authentication.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-02",
+    "title": "Digitally sign session tokens using a server-side private key to prevent tampering.",
+    "description": "Digitally sign session tokens using a server-side private key to prevent tampering.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-03",
+    "title": "Log all MFA configuration changes with user consent and timestamp, stored in an immutable audit log.",
+    "description": "Log all MFA configuration changes with user consent and timestamp, stored in an immutable audit log.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-04",
+    "title": "Transmit session tokens only over encrypted channels (e.g., TLS 1.2 or higher).",
+    "description": "Transmit session tokens only over encrypted channels (e.g., TLS 1.2 or higher).",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  },
+  {
+    "id": "SR-05",
+    "title": "Enforce rate limiting on MFA endpoints to prevent brute-force or flooding attacks.",
+    "description": "Enforce rate limiting on MFA endpoints to prevent brute-force or flooding attacks.",
+    "status": "OPEN",
+    "priority": "Medium",
+    "origin_sprint": 1,
+    "origin_story": null,
+    "threat_category": null,
+    "jira_key": null,
+    "reviewed_in_sprints": [
+      1
+    ],
+    "created_from": "security_requirement",
+    "resolved": false,
+    "analysis_status": "PENDING",
+    "last_reviewed_sprint": 1
+  }
+]

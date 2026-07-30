@@ -5,18 +5,56 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from security_analyzer import (
-    load_user_stories,
-    build_prompt
-)
+from security_analyzer import load_user_stories
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_FILE_NVIDIA = (
     BASE_DIR / "data" / "generated_security_artifacts_nvidia.md"
 )
+import json
+
+def build_nvidia_prompt(story):
+    criteria = (
+        story.get("criteria")
+        or story.get("acceptance_criteria")
+        or []
+    )
 
 
-def analyze_with_nvidia(user_stories):
+    return f"""
+You are a Secure SDLC expert.
+
+Perform STRIDE threat modelling.
+
+Use BOTH the original user story and the inferred security context.
+
+User Story
+
+{story["story"]}
+
+Acceptance Criteria
+
+{json.dumps(story.get("criteria", []), indent=2)}
+
+Security Context
+
+{json.dumps(story["security_context"], indent=2)}
+
+Generate realistic STRIDE threats.
+
+For every threat provide:
+
+Category
+Threat
+Description
+Reasoning
+Impact
+Mitigation
+Severity
+"""
+
+
+def analyze_with_nvidia(user_stories, backlog=[]):
     """
     Analyze each user story using NVIDIA NIM.
     Uses the SAME prompt as Gemini so both outputs are comparable.
@@ -35,10 +73,56 @@ def analyze_with_nvidia(user_stories):
     full_report = []
 
     for story in user_stories:
+        print(story.keys())
 
-        print(f"\n📝 Processing {story['id']}...")
+        story_id = story.get("key") or story.get("id") or "UNKNOWN"
 
-        prompt = build_prompt([story])
+        print(f"\n📝 Processing {story_id}...")
+
+        story_prompt = build_nvidia_prompt(story)
+
+        if backlog:
+
+            backlog_lines = []
+
+            for item in backlog:
+
+                if isinstance(item, dict):
+
+                    backlog_lines.append(
+                        f"- {item.get('category','Unknown')}: "
+                        f"{item.get('description','')}"
+                    )
+
+                elif isinstance(item, (list, tuple)) and len(item) >= 2:
+
+                    backlog_lines.append(
+                        f"- {item[0]}: {item[1]}"
+                    )
+
+            backlog_text = "\n".join(backlog_lines)
+            prompt = f"""
+        Previous Sprint Threat Backlog:
+
+        {backlog_text}
+
+        --------------------------------------------
+
+        Current Sprint User Story:
+
+        {story_prompt}
+
+        While analyzing this story:
+
+        1. Use the backlog as historical context.
+        2. Avoid reporting identical threats unless they are still applicable.
+        3. Identify only new or evolving threats.
+        4. Mention if a previous sprint threat is still relevant.
+        """
+
+        else:
+
+            prompt = story_prompt
 
         try:
 
@@ -71,7 +155,7 @@ def analyze_with_nvidia(user_stories):
                 print("❌ NVIDIA returned empty response")
 
             full_report.append(
-                f"\n\n--- {story['id']}: {story['title']} ---\n\n{result}"
+                f"\n\n--- {story_id} ---\n\n{result}"
             )
 
         except Exception as e:
@@ -80,7 +164,7 @@ def analyze_with_nvidia(user_stories):
             print(e)
 
             full_report.append(
-                f"\n\n--- {story['id']}: {story['title']} ---\n\nERROR:\n{e}"
+                f"\n\n--- {story_id} ---\n\nERROR:\n{e}"
             )
 
     report = "\n".join(full_report)
